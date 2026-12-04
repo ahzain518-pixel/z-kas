@@ -1,47 +1,52 @@
-
 name: Build Z-KAS APK
 
 on:
   push:
-    branches:
-      - main
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   build:
-    name: Build Z-KAS APK
     runs-on: ubuntu-latest
+    timeout-minutes: 40
 
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "21"
 
+      # Repo tidak punya gradlew / gradle-wrapper.jar,
+      # jadi Gradle dipasang langsung (versi sama dengan gradle-wrapper.properties).
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
 
-      - name: Check project
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      # build.gradle.kts memakai ${rootDir}/debug.keystore, tapi file itu
+      # ada di .gitignore, jadi dibuat otomatis di sini.
+      - name: Create debug keystore
         run: |
-          ls -la
-          test -f gradlew
-
-      - name: Grant permission
-        run: chmod +x gradlew
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Build APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Z-KAS-APK
+          name: Z-KAS-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
