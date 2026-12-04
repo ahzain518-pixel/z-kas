@@ -1,0 +1,6 @@
+{
+  "name": "z-kas",
+  "description": "z-kas adalah alternatif ringan aplikasi kasir UMKM, pembukuan warung, catat kasbon, dan keuangan harian warga Indonesia — offline-first, ekspor PDF/CSV, pembayaran lokal QRIS/e-wallet, AI asisten bisnis, dan enkripsi ujung-ke-ujung.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

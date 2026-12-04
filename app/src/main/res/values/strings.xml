@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">z-kas</string>
+    <string name="auth_headline">Kasir &amp; Pembukuan UMKM Offline-First Indonesia</string>
+    <string name="auth_subtitle">Alternatif ringan &amp; hemat untuk catat penjualan, modal, kasbon pelanggan, laporan PDF/CSV, dan asisten bisnis AI—tanpa ribet dan aman terenkripsi.</string>
+    <string name="auth_sign_in_google">Masuk dengan Google</string>
+    <string name="nav_cashier">Kasir</string>
+    <string name="nav_catalog">Produk</string>
+    <string name="nav_analytics">Laporan</string>
+    <string name="nav_support">AI &amp; CS</string>
+    <string name="nav_owner">Paket</string>
+    <string name="notif_channel_transactions">Notifikasi Transaksi</string>
+    <string name="notif_channel_retention">Pengingat Catat Kas Harian</string>
+    <string name="notif_channel_updates">Pembaruan Aplikasi</string>
+    <string name="sync_status_online">Tersinkron Cloud (E2E)</string>
+    <string name="sync_status_offline">Mode Offline Aktif</string>
+</resources>

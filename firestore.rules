@@ -1,0 +1,254 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             data.monthlyTargetIdr is int && data.monthlyTargetIdr >= 100000 && data.monthlyTargetIdr <= 1000000000 &&
+             data.activePlan in ['GRATIS_IKLAN', 'PRO', 'BISNIS'] &&
+             data.adTargetingEnabled is bool &&
+             data.e2eKeyFingerprint is string && data.e2eKeyFingerprint.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLedgerEntry(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.entryType in ['INCOME', 'EXPENSE', 'DEBT'] &&
+             data.paymentMethod in ['TUNAI', 'QRIS', 'GOPAY', 'OVO', 'DANA', 'BCA_VA', 'MANDIRI_VA'] &&
+             data.amountIdr is int && data.amountIdr >= 0 && data.amountIdr <= 500000000 &&
+             data.costIdr is int && data.costIdr >= 0 && data.costIdr <= 500000000 &&
+             data.settled is bool &&
+             data.encryptedNote is string && data.encryptedNote.size() <= 2048 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCatalogProduct(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.sellPriceIdr is int && data.sellPriceIdr >= 0 && data.sellPriceIdr <= 500000000 &&
+             data.costPriceIdr is int && data.costPriceIdr >= 0 && data.costPriceIdr <= 500000000 &&
+             data.stockCount is int && data.stockCount >= 0 && data.stockCount <= 10000000 &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTransaction(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.type in ['SUBSCRIPTION', 'AD_REVENUE', 'DIRECT_SALE'] &&
+             data.planTier in ['GRATIS_IKLAN', 'PRO', 'BISNIS', 'IKLAN_TERTARGET'] &&
+             data.paymentMethod in ['QRIS', 'GOPAY', 'OVO', 'DANA', 'BCA_VA', 'MANDIRI_VA', 'KARTU'] &&
+             data.amountIdr is int && data.amountIdr >= 0 && data.amountIdr <= 500000000 &&
+             data.status in ['BERHASIL', 'TERTUNDA', 'GAGAL'] &&
+             data.encryptedNote is string && data.encryptedNote.size() <= 2048 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdCampaign(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.segment is string && data.segment.size() >= 1 && data.segment.size() <= 60 &&
+             data.impressions is int && data.impressions >= 0 && data.impressions <= 100000000 &&
+             data.clicks is int && data.clicks >= 0 && data.clicks <= 100000000 &&
+             data.conversions is int && data.conversions >= 0 && data.conversions <= 100000000 &&
+             data.revenueIdr is int && data.revenueIdr >= 0 && data.revenueIdr <= 500000000 &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.eventName is string && data.eventName.size() >= 1 && data.eventName.size() <= 64 &&
+             data.funnelStage in ['IMPRESSION', 'CLICK', 'CHECKOUT', 'CONVERTED', 'RETENTION'] &&
+             data.screenName is string && data.screenName.size() >= 1 && data.screenName.size() <= 64 &&
+             data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 86400000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSupportMessage(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.sender in ['USER', 'AI_BOT', 'LIVE_AGENT'] &&
+             data.channel in ['AI_CHATBOT', 'LIVE_CHAT'] &&
+             data.encryptedBody is string && data.encryptedBody.size() >= 1 && data.encryptedBody.size() <= 4096 &&
+             data.previewText is string && data.previewText.size() <= 160 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'monthlyTargetIdr', 'activePlan', 'adTargetingEnabled', 'e2eKeyFingerprint', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'monthlyTargetIdr', 'activePlan', 'adTargetingEnabled', 'e2eKeyFingerprint', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'monthlyTargetIdr', 'activePlan', 'adTargetingEnabled', 'e2eKeyFingerprint', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /ledger_entries/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'entryType', 'paymentMethod', 'amountIdr', 'costIdr', 'settled', 'encryptedNote', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'entryType', 'paymentMethod', 'amountIdr', 'costIdr', 'settled', 'encryptedNote', 'createdAt', 'updatedAt']) &&
+                         isValidLedgerEntry(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidLedgerEntry(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['settled', 'paymentMethod', 'encryptedNote', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /products/{productId} {
+        allow get: if isOwner(userId) && isValidId(productId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'category', 'sellPriceIdr', 'costPriceIdr', 'stockCount', 'active', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'category', 'sellPriceIdr', 'costPriceIdr', 'stockCount', 'active', 'createdAt', 'updatedAt']) &&
+                         isValidCatalogProduct(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         isValidCatalogProduct(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'sellPriceIdr', 'costPriceIdr', 'stockCount', 'active', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(productId);
+      }
+
+      match /transactions/{txId} {
+        allow get: if isOwner(userId) && isValidId(txId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(txId) &&
+                         incoming().keys().hasAll(['userId', 'customerName', 'type', 'planTier', 'paymentMethod', 'amountIdr', 'status', 'encryptedNote', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'customerName', 'type', 'planTier', 'paymentMethod', 'amountIdr', 'status', 'encryptedNote', 'createdAt', 'updatedAt']) &&
+                         isValidTransaction(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(txId) &&
+                         isValidTransaction(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status != 'BERHASIL' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentMethod', 'encryptedNote', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(txId);
+      }
+
+      match /ad_campaigns/{campaignId} {
+        allow get: if isOwner(userId) && isValidId(campaignId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(campaignId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'segment', 'impressions', 'clicks', 'conversions', 'revenueIdr', 'active', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'segment', 'impressions', 'clicks', 'conversions', 'revenueIdr', 'active', 'createdAt', 'updatedAt']) &&
+                         isValidAdCampaign(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(campaignId) &&
+                         isValidAdCampaign(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'segment', 'impressions', 'clicks', 'conversions', 'revenueIdr', 'active', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(campaignId);
+      }
+
+      match /analytics_events/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(eventId) &&
+                         incoming().keys().hasAll(['userId', 'eventName', 'funnelStage', 'screenName', 'durationMs', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'eventName', 'funnelStage', 'screenName', 'durationMs', 'createdAt']) &&
+                         isValidAnalyticsEvent(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+
+      match /support_messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll(['userId', 'sender', 'channel', 'encryptedBody', 'previewText', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sender', 'channel', 'encryptedBody', 'previewText', 'createdAt']) &&
+                         isValidSupportMessage(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+    }
+  }
+}

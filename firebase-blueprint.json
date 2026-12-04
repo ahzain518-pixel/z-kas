@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna atau pemilik usaha KasSaku, paket langganan, target owner, dan sidik jari kunci E2E.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "monthlyTargetIdr": { "type": "integer" },
+        "activePlan": { "type": "string", "enum": ["GRATIS_IKLAN", "PRO", "BISNIS"] },
+        "adTargetingEnabled": { "type": "boolean" },
+        "e2eKeyFingerprint": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "email", "monthlyTargetIdr", "activePlan", "adTargetingEnabled", "e2eKeyFingerprint", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Catatan kasir harian: penjualan/pemasukan, pengeluaran/modal, dan kasbon/utang pelanggan.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "entryType": { "type": "string", "enum": ["INCOME", "EXPENSE", "DEBT"] },
+        "paymentMethod": { "type": "string", "enum": ["TUNAI", "QRIS", "GOPAY", "OVO", "DANA", "BCA_VA", "MANDIRI_VA"] },
+        "amountIdr": { "type": "integer" },
+        "costIdr": { "type": "integer" },
+        "settled": { "type": "boolean" },
+        "encryptedNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "entryType", "paymentMethod", "amountIdr", "costIdr", "settled", "encryptedNote", "createdAt", "updatedAt"]
+    },
+    "CatalogProduct": {
+      "title": "CatalogProduct",
+      "description": "Produk atau jasa warung/UMKM dengan harga jual, modal HPP, dan stok.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "sellPriceIdr": { "type": "integer" },
+        "costPriceIdr": { "type": "integer" },
+        "stockCount": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "category", "sellPriceIdr", "costPriceIdr", "stockCount", "active", "createdAt", "updatedAt"]
+    },
+    "BusinessTransaction": {
+      "title": "BusinessTransaction",
+      "description": "Transaksi langganan dan monetisasi iklan aplikasi KasSaku.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "type": { "type": "string", "enum": ["SUBSCRIPTION", "AD_REVENUE", "DIRECT_SALE"] },
+        "planTier": { "type": "string", "enum": ["GRATIS_IKLAN", "PRO", "BISNIS", "IKLAN_TERTARGET"] },
+        "paymentMethod": { "type": "string", "enum": ["QRIS", "GOPAY", "OVO", "DANA", "BCA_VA", "MANDIRI_VA", "KARTU"] },
+        "amountIdr": { "type": "integer" },
+        "status": { "type": "string", "enum": ["BERHASIL", "TERTUNDA", "GAGAL"] },
+        "encryptedNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "customerName", "type", "planTier", "paymentMethod", "amountIdr", "status", "encryptedNote", "createdAt", "updatedAt"]
+    },
+    "AdCampaign": {
+      "title": "AdCampaign",
+      "description": "Slot dan kampanye iklan tertarget untuk pengguna paket gratis.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "segment": { "type": "string" },
+        "impressions": { "type": "integer" },
+        "clicks": { "type": "integer" },
+        "conversions": { "type": "integer" },
+        "revenueIdr": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "segment", "impressions", "clicks", "conversions", "revenueIdr", "active", "createdAt", "updatedAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Log analitik konversi dan efisiensi penggunaan aplikasi.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "eventName": { "type": "string" },
+        "funnelStage": { "type": "string", "enum": ["IMPRESSION", "CLICK", "CHECKOUT", "CONVERTED", "RETENTION"] },
+        "screenName": { "type": "string" },
+        "durationMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "eventName", "funnelStage", "screenName", "durationMs", "createdAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Pesan asisten bisnis AI Gemini dan obrolan langsung dukungan pelanggan terenkripsi.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sender": { "type": "string", "enum": ["USER", "AI_BOT", "LIVE_AGENT"] },
+        "channel": { "type": "string", "enum": ["AI_CHATBOT", "LIVE_CHAT"] },
+        "encryptedBody": { "type": "string" },
+        "previewText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sender", "channel", "encryptedBody", "previewText", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna dan status langganan"
+    },
+    "/users/{userId}/ledger_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Buku kas harian: pemasukan, pengeluaran, dan kasbon"
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/CatalogProduct" },
+      "description": "Katalog produk/jasa UMKM dengan harga jual, HPP, dan stok"
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/BusinessTransaction" },
+      "description": "Transaksi langganan dan pendapatan iklan aplikasi"
+    },
+    "/users/{userId}/ad_campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/AdCampaign" },
+      "description": "Kampanye iklan tertarget"
+    },
+    "/users/{userId}/analytics_events/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Analitik konversi dan efisiensi penggunaan"
+    },
+    "/users/{userId}/support_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Riwayat asisten AI dan obrolan langsung"
+    }
+  }
+}
