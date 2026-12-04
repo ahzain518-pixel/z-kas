@@ -7,9 +7,12 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    name: Build APK
+    name: Build Z-KAS APK
     runs-on: ubuntu-latest
 
     steps:
@@ -25,8 +28,15 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Grant permission
-        run: chmod +x ./gradlew
+      - name: Check project files
+        run: |
+          echo "Checking Android project..."
+          ls -la
+          test -f settings.gradle.kts || test -f settings.gradle
+          test -f gradlew
+
+      - name: Grant Gradle permission
+        run: chmod +x gradlew
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace
@@ -37,4 +47,4 @@ jobs:
           name: Z-KAS-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
+          retention-days: 7
