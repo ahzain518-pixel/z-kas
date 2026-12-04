@@ -1,5 +1,5 @@
 
-name: Build Android APK
+name: Build Z-KAS APK
 
 on:
   push:
@@ -28,17 +28,15 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Check project files
+      - name: Check project
         run: |
-          echo "Checking Android project..."
           ls -la
-          test -f settings.gradle.kts || test -f settings.gradle
           test -f gradlew
 
-      - name: Grant Gradle permission
+      - name: Grant permission
         run: chmod +x gradlew
 
-      - name: Build Debug APK
+      - name: Build APK
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK
@@ -47,4 +45,3 @@ jobs:
           name: Z-KAS-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 7
